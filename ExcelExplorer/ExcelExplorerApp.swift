@@ -22,6 +22,11 @@ struct ExcelExplorerApp: App {
             ContentView()
                 .environmentObject(dataManager)
                 .frame(minWidth: 1200, minHeight: 800)
+                // Files opened from Finder / `open -a` (the app declares .xlsx/.xls/.csv document types)
+                .onOpenURL { url in
+                    guard url.isFileURL else { return }
+                    Task { await dataManager.loadFile(from: url) }
+                }
         }
         .commands {
             CommandGroup(replacing: .newItem) {

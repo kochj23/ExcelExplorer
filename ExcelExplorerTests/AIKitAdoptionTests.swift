@@ -562,3 +562,19 @@ final class AIKitFrameTests: XCTestCase {
         XCTAssertGreaterThan(scanned, 20)
     }
 }
+
+/// The AI context must describe the whole sheet, not just the first sampled rows.
+final class DataContextTests: XCTestCase {
+    func testCategoryValuesCoverRowsBeyondTheSample() {
+        let months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        let sheet = SheetData(name: "Sales", rows: 1 + months.count * 3, columns: 2)
+        sheet.setCell(row: 0, column: 0, value: .string("Month"))
+        sheet.setCell(row: 0, column: 1, value: .string("Units"))
+        var r = 1
+        for m in months { for u in 1...3 { sheet.setCell(row: r, column: 0, value: .string(m)); sheet.setCell(row: r, column: 1, value: .number(Double(u))); r += 1 } }
+
+        let context = PromptBuilder.buildDataContext(sheet: sheet, sampleSize: 6)   // sample only reaches "Feb"
+        XCTAssertTrue(context.contains("**Month:** 12 values: Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec"))
+        XCTAssertFalse(context.contains("**Units:** 3 values"), "numeric columns are not listed as categories")
+    }
+}

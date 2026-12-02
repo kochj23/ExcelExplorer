@@ -11,6 +11,17 @@ A native macOS spreadsheet viewer, editor and analyzer. Opens .xlsx, .xls and .c
 
 ---
 
+<!-- watch-it-play:start -->
+## See it in action
+
+A narrated tour of ExcelExplorer (Nova's AI voice; all data on screen is synthetic sample data).
+
+**[ExcelExplorer: a Mac spreadsheet viewer that summarizes your data with a local model](https://www.youtube.com/watch?v=AMWP7XO96jU)**
+
+<a href="https://www.youtube.com/watch?v=AMWP7XO96jU"><img src="https://img.youtube.com/vi/AMWP7XO96jU/hqdefault.jpg" width="640" alt="ExcelExplorer: a Mac spreadsheet viewer that summarizes your data with a local model"></a>
+
+<!-- watch-it-play:end -->
+
 ## Features
 
 ### Spreadsheets

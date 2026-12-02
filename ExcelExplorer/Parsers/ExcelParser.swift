@@ -52,9 +52,9 @@ class ExcelParser {
         name: String,
         file: XLSXFile
     ) throws -> SheetData {
-        guard let sharedStrings = try? file.parseSharedStrings() else {
-            throw ExcelError.parseError("Could not parse shared strings")
-        }
+        // Optional: workbooks with only numbers, or written with inline strings (openpyxl and others), have no
+        // sharedStrings part at all.
+        let sharedStrings = (try? file.parseSharedStrings()) ?? nil
 
         // Determine sheet dimensions
         let rows = worksheet.data?.rows ?? []
@@ -126,7 +126,7 @@ class ExcelParser {
     }
 
     // MARK: - Parse Cell Value
-    private static func parseCellValue(cell: Cell, sharedStrings: SharedStrings) -> CellValue {
+    private static func parseCellValue(cell: Cell, sharedStrings: SharedStrings?) -> CellValue {
         // Handle formulas
         if let formula = cell.formula {
             let formulaString = "=\(formula.value ?? "")"
@@ -149,8 +149,8 @@ class ExcelParser {
             switch cellType {
             case .sharedString:
                 // Look up string in shared strings table
-                if let stringIndex = Int(value), stringIndex < sharedStrings.items.count {
-                    let sharedString = sharedStrings.items[stringIndex]
+                if let items = sharedStrings?.items, let stringIndex = Int(value), stringIndex < items.count {
+                    let sharedString = items[stringIndex]
                     let text = sharedString.text ?? ""
                     return .string(text)
                 }

@@ -242,7 +242,7 @@ class PromptBuilder {
         context += "\n"
 
         // Sample data (first N rows)
-        context += "**Sample Data (first \(min(sampleSize, sheet.rowCount - 1)) rows):**\n\n"
+        context += "**Sample Data (first \(min(sampleSize, sheet.rowCount - 1)) rows only; use the statistics and category values below for the whole sheet):**\n\n"
         context += "| " + sheet.headers.joined(separator: " | ") + " |\n"
         context += "|" + String(repeating: " --- |", count: sheet.headers.count) + "\n"
 
@@ -258,6 +258,27 @@ class PromptBuilder {
             if let stats = sheet.columnStats(index) {
                 context += "- **\(header):** \(stats.summary)\n"
             }
+        }
+
+        // Category values over ALL rows: the sample above is only the first rows, and without this the model
+        // describes the sample's range (e.g. "January to March") as if it were the whole sheet.
+        // ponytail: text columns with <= 24 distinct values only; high-cardinality text stays in the sample.
+        var categories = ""
+        for (index, header) in sheet.headers.enumerated() {
+            var seen: [String] = []
+            var isText = true
+            for row in sheet.cells.dropFirst() where index < row.count {
+                let v = row[index].displayValue.trimmingCharacters(in: .whitespaces)
+                if v.isEmpty { continue }
+                if Double(v.replacingOccurrences(of: ",", with: "")) != nil { isText = false; break }
+                if !seen.contains(v) { seen.append(v); if seen.count > 24 { break } }
+            }
+            if isText, (2...24).contains(seen.count) {
+                categories += "- **\(header):** \(seen.count) values: \(seen.joined(separator: ", "))\n"
+            }
+        }
+        if !categories.isEmpty {
+            context += "\n**Category values (all rows, not just the sample):**\n\n" + categories
         }
 
         return context
