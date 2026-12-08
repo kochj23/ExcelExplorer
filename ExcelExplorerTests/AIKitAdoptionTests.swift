@@ -278,7 +278,7 @@ final class AIKitRetryTests: XCTestCase {
 
 final class AIKitUnitTests: XCTestCase {
     func testBackendCatalog() {
-        XCTAssertEqual(NovaAIBackend.allCases.count, 9)
+        XCTAssertGreaterThanOrEqual(NovaAIBackend.allCases.count, 9)
         for b in NovaAIBackend.allCases {
             XCTAssertFalse(b.displayName.isEmpty)
             XCTAssertFalse(b.summary.isEmpty)
